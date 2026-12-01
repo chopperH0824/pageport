@@ -24,7 +24,7 @@ const latestJsonPath = path.join(siteDir, "downloads", "latest.json");
 const indexPath = path.join(siteDir, "index.html");
 
 const HIGHLIGHTS = [
-  "在可视化编辑器中拖动表格的竖线调整列宽、拖动横线调整行高，尺寸随文档保存。",
+  "在可视化编辑器中拖动表格竖线调整列宽、拖动横线调整行高，尺寸保留在 Markdown 源文件与发布稿中。",
   "桌面版自动恢复过期会话，保留未保存编辑，可继续导入、编辑或保存；发布仍需重新核对并确认。",
   "修复带图片文稿重复发布时同名附件导致的 400 错误，并明确提示发布失败步骤。",
   "保留 Confluence Word 表格的像素列宽、表宽、明确行高和单元格间距，编辑后继续保留。",

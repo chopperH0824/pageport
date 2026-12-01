@@ -1,11 +1,12 @@
 {
   "product": "PagePort",
-  "version": "0.7.5",
-  "releaseDate": "2026-11-25",
+  "version": "0.7.6",
+  "releaseDate": "2026-12-01",
   "engine": "Mark 16.22.0 Built-in",
-  "githubReleaseUrl": "https://github.com/chopperH0824/pageport/releases/tag/v0.7.5",
+  "githubReleaseUrl": "https://github.com/chopperH0824/pageport/releases/tag/v0.7.6",
   "githubRepoUrl": "https://github.com/chopperH0824/pageport",
   "highlights": [
+    "在可视化编辑器中拖动表格竖线调整列宽、拖动横线调整行高，尺寸保留在 Markdown 源文件与发布稿中。",
     "桌面版自动恢复过期会话，保留未保存编辑，可继续导入、编辑或保存；发布仍需重新核对并确认。",
     "修复带图片文稿重复发布时同名附件导致的 400 错误，并明确提示发布失败步骤。",
     "保留 Confluence Word 表格的像素列宽、表宽、明确行高和单元格间距，编辑后继续保留。",
@@ -26,14 +27,14 @@
       "arch": "arm64",
       "label": "macOS",
       "detail": "Apple Silicon · macOS 13+",
-      "filename": "PagePort-0.7.5-arm64.dmg",
+      "filename": "PagePort-0.7.6-arm64.dmg",
       "latestAlias": "PagePort-latest-arm64.dmg",
-      "sizeBytes": 172850251,
+      "sizeBytes": 172839531,
       "sizeFormatted": "164.8 MB",
-      "sha256": "0947b7a0c372a168664022c8ed7d26c2c78a903b6ec6d592ba892f14531d7363",
-      "directDownloadUrl": "/downloads/PagePort-0.7.5-arm64.dmg",
-      "versionedDownloadUrl": "/downloads/PagePort-0.7.5-arm64.dmg",
-      "githubDownloadUrl": "https://github.com/chopperH0824/pageport/releases/download/v0.7.5/PagePort-0.7.5-arm64.dmg"
+      "sha256": "01106b6eb776308a7f48308e0ab9d764cb109364fd7a6923deed5df5adefc7a4",
+      "directDownloadUrl": "/downloads/PagePort-0.7.6-arm64.dmg",
+      "versionedDownloadUrl": "/downloads/PagePort-0.7.6-arm64.dmg",
+      "githubDownloadUrl": "https://github.com/chopperH0824/pageport/releases/download/v0.7.6/PagePort-0.7.6-arm64.dmg"
     },
     {
       "id": "windows",
@@ -41,14 +42,14 @@
       "arch": "x64",
       "label": "Windows",
       "detail": "Windows 10/11 x64",
-      "filename": "PagePort-0.7.5-x64-setup.exe",
+      "filename": "PagePort-0.7.6-x64-setup.exe",
       "latestAlias": "PagePort-latest-x64-setup.exe",
-      "sizeBytes": 139394633,
+      "sizeBytes": 139396835,
       "sizeFormatted": "132.9 MB",
-      "sha256": "b2ce3b10aa5f2287994458c249b3418e3f4783a25846555a24082876e920cdb4",
-      "directDownloadUrl": "/downloads/PagePort-0.7.5-x64-setup.exe",
-      "versionedDownloadUrl": "/downloads/PagePort-0.7.5-x64-setup.exe",
-      "githubDownloadUrl": "https://github.com/chopperH0824/pageport/releases/download/v0.7.5/PagePort-0.7.5-x64-setup.exe"
+      "sha256": "69b64abfe20ba8b4c855352ba60ced8c6d2db261f29b1c75fb7305a867327974",
+      "directDownloadUrl": "/downloads/PagePort-0.7.6-x64-setup.exe",
+      "versionedDownloadUrl": "/downloads/PagePort-0.7.6-x64-setup.exe",
+      "githubDownloadUrl": "https://github.com/chopperH0824/pageport/releases/download/v0.7.6/PagePort-0.7.6-x64-setup.exe"
     }
   ],
   "gateways": [
@@ -58,14 +59,14 @@
       "arch": "arm64",
       "label": "macOS",
       "detail": "Apple Silicon · macOS 13+",
-      "filename": "PagePort-0.7.5-arm64-gateway.zip",
+      "filename": "PagePort-0.7.6-arm64-gateway.zip",
       "latestAlias": "PagePort-latest-arm64-gateway.zip",
-      "sizeBytes": 171687603,
+      "sizeBytes": 171690417,
       "sizeFormatted": "163.7 MB",
-      "sha256": "b197658e6248d534e9df3b75155b85d0db1dc619b0385118e58b6210e4dd44b2",
-      "directDownloadUrl": "/downloads/PagePort-0.7.5-arm64-gateway.zip",
-      "versionedDownloadUrl": "/downloads/PagePort-0.7.5-arm64-gateway.zip",
-      "githubDownloadUrl": "https://github.com/chopperH0824/pageport/releases/download/v0.7.5/PagePort-0.7.5-arm64-gateway.zip"
+      "sha256": "023487c5d9df1d88ac4c250e0edaa93abceebb1d1dd2450d267bf8c47cc84e3e",
+      "directDownloadUrl": "/downloads/PagePort-0.7.6-arm64-gateway.zip",
+      "versionedDownloadUrl": "/downloads/PagePort-0.7.6-arm64-gateway.zip",
+      "githubDownloadUrl": "https://github.com/chopperH0824/pageport/releases/download/v0.7.6/PagePort-0.7.6-arm64-gateway.zip"
     },
     {
       "id": "windows",
@@ -73,14 +74,14 @@
       "arch": "x64",
       "label": "Windows",
       "detail": "Windows 10/11 x64",
-      "filename": "PagePort-0.7.5-x64-gateway.zip",
+      "filename": "PagePort-0.7.6-x64-gateway.zip",
       "latestAlias": "PagePort-latest-x64-gateway.zip",
-      "sizeBytes": 197800239,
+      "sizeBytes": 197802372,
       "sizeFormatted": "188.6 MB",
-      "sha256": "cc08b0b541acd352378714a737a17cfc6a3f0e88540db7b254dd582db2560c23",
-      "directDownloadUrl": "/downloads/PagePort-0.7.5-x64-gateway.zip",
-      "versionedDownloadUrl": "/downloads/PagePort-0.7.5-x64-gateway.zip",
-      "githubDownloadUrl": "https://github.com/chopperH0824/pageport/releases/download/v0.7.5/PagePort-0.7.5-x64-gateway.zip"
+      "sha256": "6c2fe01db1a059990aab9451de4b32dae66b8214656813407a933d5b01f7f1b6",
+      "directDownloadUrl": "/downloads/PagePort-0.7.6-x64-gateway.zip",
+      "versionedDownloadUrl": "/downloads/PagePort-0.7.6-x64-gateway.zip",
+      "githubDownloadUrl": "https://github.com/chopperH0824/pageport/releases/download/v0.7.6/PagePort-0.7.6-x64-gateway.zip"
     }
   ]
 }
