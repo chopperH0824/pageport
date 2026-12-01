@@ -773,6 +773,67 @@ async function start() {
           !document.body.textContent.includes('有 1 项内容需要处理') && !document.body.textContent.includes('有待处理的阻断项')};
       })()`);
       await writeFile(path.join(output,'desktop-online-reference.png'),(await window.webContents.capturePage()).toPNG());
+      const tableSizes = () => window.webContents.executeJavaScript(`(() => {
+        const table=document.querySelector('.prose-editor table');
+        const cols=[...table.querySelectorAll(':scope > colgroup > col')];
+        return {columns:cols.map(col=>Math.round(col.getBoundingClientRect().width)),
+          rows:[...table.rows].map(row=>Math.round(row.getBoundingClientRect().height))};
+      })()`);
+      const dragTableEdge = async (axis, delta) => {
+        const point=await window.webContents.executeJavaScript(`(() => {
+          const table=document.querySelector('.prose-editor table');
+          table.scrollIntoView({block:'center',inline:'nearest'});
+          const rect=table.rows[${axis==='column'?0:1}].cells[0].getBoundingClientRect();
+          return {x:Math.round(${axis==='column'?'rect.right - 2':'rect.left + 55'}),y:Math.round(${axis==='column'?'(rect.top + rect.bottom) / 2':'rect.bottom - 2'})};
+        })()`);
+        const input=window.webContents;
+        input.sendInputEvent({type:'mouseMove',...point});
+        await new Promise(resolve=>setTimeout(resolve,100));
+        const guide=await input.executeJavaScript(`document.querySelector('.prose-editor').dataset.tableResize`);
+        input.sendInputEvent({type:'mouseDown',button:'left',clickCount:1,...point});
+        const end={x:point.x+(axis==='column'?delta:0),y:point.y+(axis==='row'?delta:0)};
+        input.sendInputEvent({type:'mouseMove',...end,modifiers:['leftButtonDown']});
+        await new Promise(resolve=>setTimeout(resolve,100));
+        if (axis==='column') await writeFile(path.join(output,'desktop-table-resize-guide.png'),(await input.capturePage()).toPNG());
+        input.sendInputEvent({type:'mouseUp',button:'left',clickCount:1,...end});
+        await new Promise(resolve=>setTimeout(resolve,100));
+        return guide===axis;
+      };
+      const initialTable=await tableSizes();
+      const columnGuide=await dragTableEdge('column',44);
+      const widerTable=await tableSizes();
+      const rowGuide=await dragTableEdge('row',32);
+      const tallerTable=await tableSizes();
+      await window.webContents.executeJavaScript(`document.querySelector('[aria-label^="撤销 ("]').click()`);
+      const undoneTable=await tableSizes();
+      await window.webContents.executeJavaScript(`document.querySelector('[aria-label^="重做 ("]').click()`);
+      const redoneTable=await tableSizes();
+      await new Promise(resolve=>setTimeout(resolve,2200));
+      const resizedSource=await window.webContents.executeJavaScript(`(async () => {
+        const button=label=>[...document.querySelectorAll('.tabs button')].find(el=>el.textContent.includes(label));
+        button('源文件').click();
+        await new Promise(resolve=>setTimeout(resolve,200));
+        const source=document.querySelector('textarea[aria-label="文档源文件"]')?.value || '';
+        button('编辑预览').click();
+        return source.includes('width: ${widerTable.columns[0]}px') && source.includes('height: ${tallerTable.rows[1]}px') &&
+          source.includes('colspan="2"') && source.includes('padding: 6px 8px');
+      })()`);
+      window.setSize(940,700);
+      await new Promise(resolve=>setTimeout(resolve,200));
+      const narrowTable=await window.webContents.executeJavaScript(`(() => {
+        const wrapper=document.querySelector('.prose-editor .tableWrapper');
+        const table=wrapper.querySelector('table');
+        table.scrollIntoView({block:'center',inline:'nearest'});
+        return wrapper.scrollWidth>wrapper.clientWidth && document.documentElement.scrollWidth<=innerWidth;
+      })()`);
+      await writeFile(path.join(output,'desktop-table-resize-narrow.png'),(await window.webContents.capturePage()).toPNG());
+      window.setSize(1440,960);
+      state.tableResize={initialTable,widerTable,tallerTable,undoneTable,redoneTable,columnGuide,rowGuide,resizedSource,narrowTable,
+        passed:columnGuide && rowGuide && resizedSource && narrowTable &&
+          Math.abs(widerTable.columns[0]-initialTable.columns[0]-44)<=1 &&
+          Math.abs(widerTable.columns[1]-initialTable.columns[1])<=1 &&
+          tallerTable.rows[1]-widerTable.rows[1]>=31 &&
+          JSON.stringify(undoneTable)===JSON.stringify(widerTable) && JSON.stringify(redoneTable)===JSON.stringify(tallerTable)};
       // Remove the isolated window's session cookie to exercise the real 403
       // and recovery path without waiting through the server's 30-minute TTL.
       const sessionRequests=[];
@@ -823,6 +884,7 @@ async function start() {
       recovery.passed=recovery.retained && recovery.refreshed && recovery.unsaved && recovery.nextImport && !recovery.errors.length;
       await writeFile(path.join(output,'desktop-smoke.json'),JSON.stringify(state,null,2));
       if(!recovery.passed)throw new Error('Desktop session recovery did not preserve the unsaved editor or allow another import.');
+      if(!state.tableResize.passed)throw new Error('Table edge dragging, undo/redo, persistence or narrow layout failed.');
       if(!state.navigation.every(item=>item.passed) || !state.saving.every(item=>item.passed) || !state.remoteImages.passed || !state.tableLayout.passed)throw new Error('Outline navigation, image export, online image or table layout preservation failed.');
     }
     await writeFile(path.join(output,'desktop-smoke.json'),JSON.stringify(state,null,2));

@@ -4,6 +4,7 @@ import { tableLayoutStyle } from '../server/table-layout.js';
 import { Plugin, PluginKey, TextSelection } from '@tiptap/pm/state';
 import { Decoration, DecorationSet } from '@tiptap/pm/view';
 import { liftTarget } from '@tiptap/pm/transform';
+import { tableResize } from './table-resize.js';
 
 export const INDENT_STEP=30, MAX_INDENT=8;
 export const PANEL_TYPES=[
@@ -225,24 +226,33 @@ class WidthTableView extends TableView {
     return ok;
   }
   keepWidth(node) {
-    const width = /width\s*:\s*([^;]+)/i.exec(node.attrs.style || '')?.[1]?.trim();
+    const width = /(?:^|;)\s*width:\s*([^;]+)/i.exec(node.attrs.style || '')?.[1]?.trim();
     if (width) {
       this.table.style.width = width;
       this.table.style.minWidth = '';
     }
-    const layout = /table-layout:\s*(fixed|auto)/.exec(node.attrs.style || '');
-    if (layout) this.table.style.tableLayout = layout[1];
+    const layout = /table-layout:\s*(fixed|auto)/.exec(node.attrs.style || '')?.[1];
+    this.table.style.tableLayout = layout || '';
+    const widths = firstRowWidths(node);
+    this.dom.classList.toggle('table-sized', layout === 'fixed' && widths.length > 0 && widths.every(Boolean));
     const columns = keptColumns(node);
-    if (columns) Array.from(this.colgroup.children).forEach((col,index)=>{
-      col.style.cssText = columns[index] || '';
+    Array.from(this.colgroup.children).forEach((col,index)=>{
+      col.style.cssText = columns?.[index] || '';
+      if (widths[index]) col.style.width = `${widths[index]}px`;
+      else if (!columns) col.style.minWidth = `${this.cellMinWidth}px`;
     });
   }
 }
 const layoutStyle = element => tableLayoutStyle(element.getAttribute('style'),element.getAttribute('width'),element.getAttribute('height')) || null;
-function keptColumns(node) {
+function firstRowWidths(node) {
+  const widths = [];
+  node.firstChild?.forEach(cell=>{
+    for (let index = 0; index < cell.attrs.colspan; index++) widths.push(cell.attrs.colwidth?.[index]);
+  });
+  return widths;
+}
+function keptColumns(node, count = firstRowWidths(node).length) {
   const columns = node.attrs.columnStyles;
-  let count = 0;
-  node.firstChild?.forEach(cell=>{count+=cell.attrs.colspan || 1;});
   return Array.isArray(columns) && columns.length === count ? columns : null;
 }
 const cellStyle = element => {
@@ -277,17 +287,28 @@ export const ConfluenceTable = Table.extend({
     };
   },
   renderHTML({node,HTMLAttributes}) {
+    const widths = firstRowWidths(node);
+    if (widths.length && widths.every(Boolean) && /table-layout:\s*fixed/.test(HTMLAttributes.style || '') &&
+        !/(?:^|;)\s*width:/.test(HTMLAttributes.style)) {
+      HTMLAttributes = {...HTMLAttributes, style: `${HTMLAttributes.style}; width: ${widths.reduce((sum,width)=>sum+width,0)}px`};
+    }
     const result = this.parent({node,HTMLAttributes});
-    const columns = keptColumns(node);
+    const columns = keptColumns(node, widths.length);
     if (columns) {
       const table = result[0] === 'table' ? result : result.find(item=>Array.isArray(item) && item[0] === 'table');
       const index = table?.findIndex(item=>Array.isArray(item) && item[0] === 'colgroup');
-      if (index >= 0) table[index] = ['colgroup',{},...columns.map(style=>['col',style?{style}:{}])];
+      if (index >= 0) table[index] = ['colgroup',{},...columns.map((style,col)=>{
+        if (widths[col]) style = tableLayoutStyle(`${style}; width: ${widths[col]}px`);
+        return ['col',style?{style}:{}];
+      })];
     }
     return result;
   },
   addOptions() {
     return {...this.parent?.(), resizable:false, View:WidthTableView};
+  },
+  addProseMirrorPlugins() {
+    return [tableResize(this.options.cellMinWidth), ...this.parent()];
   },
 });
 export const ConfluenceTableRow = TableRow.extend({

@@ -98,6 +98,10 @@
 .prose-editor td,.prose-editor th{border:1px solid #c1c7d0;padding:7px 10px;vertical-align:top;position:relative;line-height:20px}
 .prose-editor th{background:#f4f5f7;font-weight:600;color:#172b4d}
 .prose-editor table p{margin:3px 0}.prose-editor .tableWrapper{overflow:auto}.prose-editor .selectedCell:after{z-index:2;position:absolute;inset:0;background:#53ab8d25;content:"";pointer-events:none}
+.prose-editor .table-sized > table{max-width:none;overflow-wrap:anywhere}
+.prose-editor[data-table-resize="column"],.prose-editor[data-table-resize="column"] *{cursor:col-resize}
+.prose-editor[data-table-resize="row"],.prose-editor[data-table-resize="row"] *{cursor:row-resize}
+.table-resize-guide{position:fixed;z-index:10;background:var(--blue,#2463eb);pointer-events:none}
 .prose-editor ul[data-type="taskList"]{list-style:none;padding-left:0}
 .prose-editor li[data-type="taskItem"]{display:flex;align-items:flex-start;gap:9px}
 .prose-editor li[data-type="taskItem"]>label{display:flex;align-items:center;flex:0 0 auto;margin:6px 0 0;padding:0;user-select:none}
